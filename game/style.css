@@ -1,0 +1,36 @@
+/* SWAPWARD page shell: the game is one 1280x800 canvas, scaled to fit
+   the window while keeping its aspect ratio. No external fonts or images. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(1200px 700px at 50% 30%, #14506b 0%, #0e2233 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+#stage {
+  width: min(1280px, 100vw);
+  padding: 10px;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(255, 217, 77, 0.35);
+  cursor: pointer;
+  background: #0e2233;
+}
+
+#fallback {
+  color: #bfe9ff;
+  text-align: center;
+  font-size: 14px;
+  margin: 10px 0 0;
+}
