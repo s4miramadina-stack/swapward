@@ -1,5 +1,5 @@
 // SWAPWARD data: hero classes, enemy kinds, terrain, upgrades and the
-// twelve campaign maps. Every number the title claims lives in this file.
+// fourteen campaign maps. Every number the title claims lives in this file.
 
 export const BOARD_W = 10;
 export const BOARD_H = 8;
@@ -21,7 +21,7 @@ export const CLASSES = {
             color: '#33415e', accent: '#8ef2ff', ability: 'Mark of Exchange', abilityText: 'Mark a foe: the next hit swaps it with its nearest ally.' },
 };
 
-// Six enemy kinds plus the Exchange King. Foes swap too — their telegraph
+// Seven enemy kinds plus the Exchange King. Foes swap too — their telegraph
 // shows where they will land, so a swap can be baited onto spikes.
 export const ENEMIES = {
   husk:    { name: 'Husk',    glyph: 'blob',   hp: 16, move: 3, range: 1, dmg: 6,  speed: 5, swap: true,  color: '#b03a3a' },
@@ -30,6 +30,7 @@ export const ENEMIES = {
   duelist: { name: 'Duelist', glyph: 'duel',   hp: 20, move: 5, range: 1, dmg: 8,  speed: 10, swap: true, color: '#c2185b' },
   sniper:  { name: 'Sniper',  glyph: 'scope',  hp: 13, move: 2, range: 4, dmg: 8,  speed: 7, swap: false, color: '#455a64' },
   acolyte: { name: 'Acolyte', glyph: 'acolyte', hp: 15, move: 3, range: 2, dmg: 5,  speed: 6, swap: true, color: '#6a1b9a' },
+  wraith:  { name: 'Wraith',  glyph: 'wraith',  hp: 17, move: 4, range: 2, dmg: 7,  speed: 9, swap: true, color: '#00838f' },
   king:    { name: 'Exchange King', glyph: 'king', hp: 64, move: 3, range: 2, dmg: 12, speed: 8, swap: true, color: '#4a1025' },
 };
 
@@ -46,7 +47,7 @@ export const TERRAIN = {
   '#': { name: 'Wall', cost: 99, wall: true, note: 'Impassable. Blocks movement.' },
 };
 
-// Twelve upgrades offered three at a time after every won map.
+// Sixteen upgrades offered three at a time after every won map.
 export const UPGRADES = [
   { id: 'edge',    name: 'Keen Edge',      text: 'All heroes +1 damage.' },
   { id: 'boots',   name: 'Court Boots',    text: 'All heroes +1 move.' },
@@ -60,9 +61,13 @@ export const UPGRADES = [
   { id: 'stone',   name: 'Stone Skin',     text: 'All heroes take -1 damage.' },
   { id: 'focus',   name: 'Focus Sigil',    text: 'Abilities cool down 1 turn faster.' },
   { id: 'banner',  name: 'War Banner',     text: 'Flanking bonus doubled (+4).' },
+  { id: 'mirror',  name: 'Mirror Sigil',   text: 'Hero counters hit +3 harder.' },
+  { id: 'greed',   name: 'Gilded Landing', text: 'Swap onto high step or shrine: heal 4.' },
+  { id: 'venom',   name: 'Venom Exchange', text: 'A foe thrown by your swap takes +2.' },
+  { id: 'oath',    name: 'Oath Sigil',     text: 'Heroes below half HP deal +4 damage.' },
 ];
 
-// Twelve campaign maps. Rows are terrain glyphs; heroes deploy on the left,
+// Fourteen campaign maps. Rows are terrain glyphs; heroes deploy on the left,
 // foes on the right. `foes` lists enemy kinds in spawn order.
 export const MAPS = [
   { name: '1 · The First Exchange', objective: 'Defeat every foe. Your strikes swap tiles!',
@@ -98,7 +103,13 @@ export const MAPS = [
   { name: '11 · The Long Court', objective: 'Snipers cover the court. Vault or swap your way in.',
     rows: ['H........H','..C....C..','....SS....','.F..HH..F.','.F..HH..F.','....SS....','..C....C..','H........H'],
     foes: ['sniper','duelist','acolyte','brute','sniper','husk','husk'] },
-  { name: '12 · Throne of the Exchange King', objective: 'Defeat the Exchange King. He swaps with every strike.',
+  { name: '12 · Wraith Court', objective: 'Wraiths swap at range 2. Chain your landings beside allies.',
+    rows: ['..F....F..','....SS....','.C..HH..C.','....WW....','....WW....','.C..HH..C.','....SS....','..F....F..'],
+    foes: ['wraith','duelist','wraith','acolyte','brute','sniper'] },
+  { name: '13 · The Gilded Steps', objective: 'High steps and shrines reward bold swap landings.',
+    rows: ['H..+..+..H','..HH..HH..','.C..SS..C.','....##....','....##....','.C..SS..C.','..HH..HH..','H..+..+..H'],
+    foes: ['wraith','brute','sniper','acolyte','duelist','wraith','husk'] },
+  { name: '14 · Throne of the Exchange King', objective: 'Defeat the Exchange King. He swaps with every strike.',
     rows: ['...HHHH...','..H....H..','.C..++..C.','....SS....','....SS....','.C..++..C.','..H....H..','...HHHH...'],
     foes: ['duelist','acolyte','king','brute','sniper','duelist'] },
 ];

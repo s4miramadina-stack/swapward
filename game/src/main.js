@@ -269,12 +269,13 @@ function stageShot(name) {
   if (name === 'upgrade') {
     startMap(5, 'campaign');
     G.kills = 5; G.swaps = 14; G.round = 4;
-    G.offers = [UPGRADES[4], UPGRADES[0], UPGRADES[8]];
+    G.offers = [UPGRADES[12], UPGRADES[14], UPGRADES[15]];
     G.screen = 'upgrade';
     return;
   }
   if (name === 'boss') {
-    startMap(11, 'campaign');
+    startMap(13, 'campaign');
+    G.chain = 3;
     G.upgrades = ['edge', 'chain'];
     place('blade', 4, 3, 18); place('lancer', 4, 5, 21); place('archer', 3, 4, 20);
     place('warden', 4, 2, 27); place('mender', 1, 5, 15); place('hexer', 2, 2, 19);
@@ -296,7 +297,8 @@ function stageShot(name) {
   }
   // cover: map 5, lancer about to swap a brute off the high steps
   startMap(4, 'campaign');
-  G.upgrades = ['chain'];
+  G.upgrades = ['chain', 'venom'];
+  G.chain = 3;
   place('blade', 7, 3, 19); place('lancer', 6, 1, 24); place('archer', 2, 2, 20);
   place('warden', 3, 4, 30); place('mender', 1, 4, 17); place('hexer', 3, 6, 19);
   place('brute', 7, 2, 21); place('husk', 8, 4, 9); place('husk', 9, 6, 16, 1);
@@ -308,9 +310,9 @@ function stageShot(name) {
   G.cursor = { x: 7, y: 2 };
   G.round = 3; G.swaps = 11; G.kills = 1;
   logLine('SWAP: Bram takes the Husk tile; Husk is thrown onto spikes.');
-  logLine('Chain Exchange: Lio lands beside an ally, +3 next hit.');
+  logLine('Exchange Chain x3: every landing beside an ally adds damage.');
   refresh();
-  addFloater(7, 2, 'FLANK +2 · HIGH +2', '#ffd94d');
+  addFloater(7, 2, 'CHAIN x3 · FLANK +2 · HIGH +2', '#7CFC9a');
 }
 
 const params = new URLSearchParams(location.search);

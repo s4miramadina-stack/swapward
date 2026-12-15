@@ -68,9 +68,12 @@ export function forecast(attacker, defender, from = attacker) {
   const high = fromTerrain.high ? 2 : 0;
   const flank = flankBonus(attacker, defender);
   const chain = attacker.chainBonus || 0;
+  const meter = attacker.side === 'hero' ? Math.min(3, G.chain || 0) : 0;
+  const oath = attacker.side === 'hero' && G.upgrades.includes('oath') &&
+    attacker.hp * 2 < attacker.maxHp ? 4 : 0;
   const cover = defTerrain.cover || 0;
   const stone = defender.side === 'hero' && G.upgrades.includes('stone') ? 1 : 0;
-  const dmg = Math.max(1, attacker.dmg + high + flank + chain - cover - stone);
+  const dmg = Math.max(1, attacker.dmg + high + flank + chain + meter + oath - cover - stone);
   const hit = defTerrain.name === 'Thornwood' ? 85 : 100;
   const lands = attacker.swap ? { x: defender.x, y: defender.y } : { x: from.x, y: from.y };
   const landTerrain = TERRAIN[terrainAt(lands.x, lands.y)];
@@ -79,8 +82,9 @@ export function forecast(attacker, defender, from = attacker) {
   let counter = 0;
   if (!kills && manhattan(defender, lands) <= defender.range) {
     counter = Math.max(1, Math.floor(defender.dmg / 2) - (landTerrain.cover || 0));
+    if (defender.side === 'hero' && G.upgrades.includes('mirror')) counter += 3;
   }
-  return { dmg, hit, high, flank, chain, cover, lands, hazard, kills, counter,
+  return { dmg, hit, high, flank, chain, meter, oath, cover, lands, hazard, kills, counter,
            swap: attacker.swap, landName: landTerrain.name };
 }
 
@@ -113,10 +117,22 @@ function landingEffects(unit, foeSwapped) {
     logLine(unit.name + ' lands on spikes: ' + dmg + ' damage.');
     dealDamage(unit, dmg, 'spike bed');
   }
-  if (unit.side === 'hero' && G.upgrades.includes('chain')) {
+  if (foeSwapped && unit.side === 'foe' && G.upgrades.includes('venom') && !unit.dead) {
+    logLine('Venom Exchange: ' + unit.name + ' takes 2 venom damage.');
+    dealDamage(unit, 2, 'venom exchange');
+  }
+  if (unit.side === 'hero' && !unit.dead) {
     const besideAlly = G.units.some((u) => !u.dead && u.side === 'hero' && u.id !== unit.id && manhattan(u, unit) === 1);
-    unit.chainBonus = besideAlly ? 3 : 0;
-    if (besideAlly) addFloater(unit.x, unit.y, 'CHAIN +3', '#7CFC9a');
+    // Exchange Chain meter: landing beside an ally builds the chain,
+    // landing alone breaks it. Each stack adds +1 damage (cap +3).
+    G.chain = besideAlly ? Math.min(5, (G.chain || 0) + 1) : 0;
+    if (besideAlly) addFloater(unit.x, unit.y, 'CHAIN x' + G.chain, '#7CFC9a');
+    if (G.upgrades.includes('chain')) unit.chainBonus = besideAlly ? 3 : 0;
+    if (G.upgrades.includes('greed') && (terrain.high || terrain.heal) && unit.hp < unit.maxHp) {
+      unit.hp = Math.min(unit.maxHp, unit.hp + 4);
+      addFloater(unit.x, unit.y, '+4 gilded', '#ffe9a8');
+      logLine('Gilded Landing: ' + unit.name + ' heals 4 on the ' + terrain.name + '.');
+    }
   }
 }
 

@@ -94,6 +94,17 @@ function weapon(ctx, glyph, cx, cy, r, accent) {
     ctx.beginPath(); ctx.moveTo(cx - r * 0.55, cy - r * 0.9); ctx.lineTo(cx, cy - r * 1.8);
     ctx.lineTo(cx + r * 0.55, cy - r * 0.9); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.arc(cx + r * 0.9, cy - r * 1.2, r * 0.3, 0, Math.PI * 2); ctx.fill();
+  } else if (glyph === 'wraith') {
+    // tattered ghost hood and two claw arcs: swaps at range 2
+    ctx.fillStyle = '#b2ebf2';
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.6, cy - r * 0.75);
+    ctx.quadraticCurveTo(cx, cy - r * 2.0, cx + r * 0.6, cy - r * 0.75);
+    ctx.lineTo(cx + r * 0.35, cy - r * 0.95); ctx.lineTo(cx, cy - r * 0.7);
+    ctx.lineTo(cx - r * 0.35, cy - r * 0.95); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#e0f7fa'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx - r * 1.05, cy - r * 0.1, r * 0.42, -0.6, 1.8); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + r * 1.05, cy - r * 0.1, r * 0.42, Math.PI - 1.8, Math.PI + 0.6); ctx.stroke();
   } else { // blob husk
     ctx.fillStyle = '#ef9a9a';
     ctx.beginPath(); ctx.arc(cx - r * 0.2, cy - r * 0.72, r * 0.1, 0, Math.PI * 2); ctx.fill();

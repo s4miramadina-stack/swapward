@@ -62,6 +62,12 @@ export function drawTurnStrip(ctx, active) {
     x += 73;
   }
   text(ctx, 'foes left ' + foesAlive().length + ' · swaps ' + G.swaps, 1256, 30, 15, '#ffffff', true, 'right');
+  if (G.chain > 0) {
+    ctx.fillStyle = 'rgba(20,60,35,0.95)';
+    roundRect(ctx, 24, 66, 252, 24, 8); ctx.fill();
+    text(ctx, '⛓ EXCHANGE CHAIN x' + G.chain + ' (+' + Math.min(3, G.chain) + ' dmg)',
+      36, 83, 15, '#7CFC9a', true);
+  }
 }
 
 export function drawSidePanel(ctx, active) {
@@ -94,9 +100,10 @@ export function drawSidePanel(ctx, active) {
     panel(ctx, x, y, PANEL_W - 36, 128, raining ? 'rgba(46,26,80,0.95)' : 'rgba(80,26,10,0.95)');
     text(ctx, raining ? 'ARROW RAIN — 3x3 area, 5 damage to every foe inside' :
       'FORECAST — ' + active.name + ' ⇄ ' + hoverUnit.name, x + 12, y + 26, 16, '#ffd94d', true);
-    text(ctx, 'Damage ' + f.dmg + '  ·  hit ' + f.hit + '%' +
-      (f.flank ? '  ·  flank +' + f.flank : '') + (f.high ? '  ·  high +' + f.high : '') +
-      (f.cover ? '  ·  cover -' + f.cover : ''), x + 12, y + 52, 16, '#ffffff', true);
+    text(ctx, 'Damage ' + f.dmg + ' · hit ' + f.hit + '%' +
+      (f.flank ? ' · flank+' + f.flank : '') + (f.high ? ' · high+' + f.high : '') +
+      (f.meter ? ' · chain+' + f.meter : '') + (f.oath ? ' · oath+' + f.oath : '') +
+      (f.cover ? ' · cover-' + f.cover : ''), x + 12, y + 52, 15.5, '#ffffff', true);
     text(ctx, !f.swap ? 'Anchored shot: you stay put, no swap.' :
       f.kills ? 'KILL — you swap onto the fallen tile.' :
       'Swap: you land on ' + f.landName + (f.hazard ? ' — SPIKES ' + f.hazard + ' damage!' : '.'),
@@ -162,7 +169,7 @@ export function drawTitle(ctx) {
   text(ctx, 'THE EXCHANGE COURT', W / 2, 172, 30, '#8ef2ff', true, 'center');
   text(ctx, 'Every strike swaps your tile with your target. Kill from safety — land in the fire.',
     W / 2, 216, 22, '#ffffff', false, 'center');
-  text(ctx, '12 maps · 6 hero classes · 6 class abilities · 6 foe kinds + boss · 8 terrains · 12 relics',
+  text(ctx, '14 maps · 6 hero classes · 6 abilities · 7 foe kinds + boss · 8 terrains · 16 relics · chain meter',
     W / 2, 250, 20, '#ffe9a8', true, 'center');
   // roster cards
   let x = 70;
@@ -179,15 +186,16 @@ export function drawTitle(ctx) {
   // map route
   text(ctx, 'CAMPAIGN ROUTE', W / 2, 492, 18, '#8ef2ff', true, 'center');
   MAPS.forEach((m, i) => {
-    const mx = 130 + i * 86;
-    ctx.fillStyle = i === 11 ? '#b71c1c' : '#1d7fb8';
-    ctx.beginPath(); ctx.arc(mx, 532, 26, 0, Math.PI * 2); ctx.fill();
+    const mx = 92 + i * 82;
+    const last = i === MAPS.length - 1;
+    ctx.fillStyle = last ? '#b71c1c' : '#1d7fb8';
+    ctx.beginPath(); ctx.arc(mx, 532, 25, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 3; ctx.stroke();
-    text(ctx, i === 11 ? '♛' : String(i + 1), mx, 541, 20, '#ffffff', true, 'center');
-    if (i < 11) { ctx.strokeStyle = 'rgba(255,217,77,0.6)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(mx + 26, 532); ctx.lineTo(mx + 60, 532); ctx.stroke(); }
+    text(ctx, last ? '♛' : String(i + 1), mx, 541, 19, '#ffffff', true, 'center');
+    if (!last) { ctx.strokeStyle = 'rgba(255,217,77,0.6)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(mx + 25, 532); ctx.lineTo(mx + 57, 532); ctx.stroke(); }
   });
-  text(ctx, MAPS[11].name, W / 2, 584, 16, '#ffab91', true, 'center');
+  text(ctx, MAPS[MAPS.length - 1].name, W / 2, 584, 16, '#ffab91', true, 'center');
   // start buttons (rects shared with input via TITLE_BUTTONS)
   for (const b of TITLE_BUTTONS) {
     ctx.fillStyle = b.id === 'campaign' ? '#2e7d32' : '#1d4258';
@@ -201,7 +209,7 @@ export function drawTitle(ctx) {
 }
 
 export const TITLE_BUTTONS = [
-  { id: 'campaign', label: '▶ CAMPAIGN — 12 MAPS', hint: 'relic after every victory', x: 290, y: 618, w: 340, h: 78 },
+  { id: 'campaign', label: '▶ CAMPAIGN — 14 MAPS', hint: 'relic after every victory', x: 290, y: 618, w: 340, h: 78 },
   { id: 'skirmish', label: '⚔ SKIRMISH', hint: 'seeded one-off battle', x: 660, y: 618, w: 340, h: 78 },
 ];
 
@@ -237,7 +245,7 @@ export function drawEnd(ctx, won) {
   ctx.fillRect(0, 0, W, H);
   text(ctx, won ? '♛ EXCHANGE KING DETHRONED' : 'THE COURT CLAIMS YOU', W / 2, 260, 54,
     won ? '#ffd94d' : '#ff8a80', true, 'center');
-  text(ctx, won ? 'Twelve maps, every tile traded. The court is yours.' :
+  text(ctx, won ? 'Fourteen maps, every tile traded. The court is yours.' :
     'Your heroes were swapped into the fire. Read the telegraphs and try again.',
     W / 2, 316, 22, '#e3f2fd', false, 'center');
   text(ctx, 'Foes down ' + G.kills + ' · swaps ' + G.swaps + ' · heroes standing ' + heroesAlive().length,

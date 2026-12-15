@@ -30,6 +30,7 @@ export const G = {
   offers: [],
   kills: 0,
   swaps: 0,
+  chain: 0,   // Exchange Chain: consecutive hero swaps landing beside an ally
   sound: true,
   message: '',
   animLock: 0,
@@ -97,6 +98,7 @@ export function startMap(index, mode = 'campaign', seed = 7) {
   G.round = 1;
   G.kills = 0;
   G.swaps = 0;
+  G.chain = 0;
   G.log = [];
   G.floaters = [];
   G.arcs = [];
